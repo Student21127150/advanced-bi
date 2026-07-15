@@ -1,0 +1,6 @@
+This file is a placeholder for Trade Map data availability matrix.
+The ETL loader will skip the preamble rows and use the header row as the source of truth.
+
+Countries and Territories,2025-M11,2025-M10,2025-M09
+Vietnam,Available,Available,Available
+Thailand,Available,Available,Available

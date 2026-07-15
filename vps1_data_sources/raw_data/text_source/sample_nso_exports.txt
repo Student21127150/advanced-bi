@@ -1,0 +1,3 @@
+Preliminary Exports/Imports of some main goods by main countries and territories
+Flow Type	Year	Month	Current Goods	Raw Values
+Export	2024	1	0101	1000	1200	1300

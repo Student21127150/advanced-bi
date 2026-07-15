@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.pytest_cache/
+
+# Temporary files
+/tmp/
+tmp/
+*.log
+
+# Docker
+*.local
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,6 @@
+This file is a placeholder for Trade Map product master data.
+The ETL import tool will skip the initial preamble rows and parse the product list.
+
+code,label
+0101,Live animals
+0201,Meat of bovine animals
