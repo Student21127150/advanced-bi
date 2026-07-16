@@ -1,0 +1,10 @@
+<DataSourceInfo>
+  <Name>TradeDW</Name>
+  <Type>OLAP</Type>
+  <Provider>mondrian</Provider>
+  <ConnectionString>jdbc:postgresql://postgres_dw:5432/bi_dw?currentSchema=dds</ConnectionString>
+  <JdbcUser>bi_admin</JdbcUser>
+  <JdbcPassword>bi_admin</JdbcPassword>
+  <Catalog>/opt/saiku-home/data/Vietnam_Trade_Analysis_Cube.mondrian.xml</Catalog>
+  <SecurityEnabled>false</SecurityEnabled>
+</DataSourceInfo>
