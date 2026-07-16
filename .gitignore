@@ -23,3 +23,7 @@ tmp/
 .vscode/
 .idea/
 .DS_Store
+
+# AI chat exports
+chat.json
+.claude/

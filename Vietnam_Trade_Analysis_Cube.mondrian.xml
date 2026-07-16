@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Schema name="TradeAnalytics">
+  <Cube name="Vietnam_Trade_Analysis_Cube" visible="true">
+    <Table name="dds.fact_trade_transaction"/>
+
+    <Dimension name="dim_time" type="TimeDimension" foreignKey="time_key">
+      <Hierarchy hasAll="true" primaryKey="time_key">
+        <Table name="dds.dim_time"/>
+        <Level name="Year" column="year" type="Numeric" uniqueMembers="true"/>
+        <Level name="Quarter" column="quarter" type="Numeric" uniqueMembers="false" levelType="Quarter"/>
+        <Level name="Month" column="month" type="Numeric" uniqueMembers="false" levelType="Month"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="dim_product" foreignKey="product_key">
+      <Hierarchy hasAll="true">
+        <Table name="dds.dim_product_current"/>
+        <Level name="Chapter" column="hs_chapter" type="String" uniqueMembers="false"/>
+        <Level name="Heading" column="hs_heading" type="String" uniqueMembers="false"/>
+        <Level name="Product" column="hs_code" nameColumn="product_name" type="String" uniqueMembers="true"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="dim_country" foreignKey="partner_key">
+      <Hierarchy hasAll="true">
+        <Table name="dds.dim_country_current"/>
+        <Level name="Continent" column="continent" type="String" uniqueMembers="false"/>
+        <Level name="Region" column="region" type="String" uniqueMembers="false"/>
+        <Level name="Country" column="country_name" type="String" uniqueMembers="true"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Dimension name="Flow Type" foreignKey="flow_type">
+      <Hierarchy hasAll="false">
+        <Table name="dds.fact_trade_transaction"/>
+        <Level name="Flow Type" column="flow_type" type="String" uniqueMembers="false"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Measure name="TradeValue_USD" column="value" aggregator="sum" formatString="#,#0.00"/>
+    <Measure name="TradeValue_VND" column="value_vnd" aggregator="sum" formatString="#,#0.00"/>
+    <Measure name="TotalQuantity" column="quantity" aggregator="sum" formatString="#,#0.00"/>
+    <Measure name="Transaction Count" column="trade_key" aggregator="count"/>
+
+    <CalculatedMember name="TradeSurplus" dimension="Measures" formula="([Flow Type].[Flow Type].[true], [Measures].[TradeValue_VND]) - ([Flow Type].[Flow Type].[false], [Measures].[TradeValue_VND])" formatString="#,#0.00"/>
+
+    <CalculatedMember name="AsymmetryRatio" dimension="Measures" formula="CASE WHEN [Measures].[TradeValue_VND] = 0 THEN 0 ELSE Abs([Measures].[TradeSurplus]) / [Measures].[TradeValue_VND] END" formatString="0.00%"/>
+
+    <CalculatedMember name="GrowthRateMoM" dimension="Measures" formula="CASE WHEN [dim_time].[Month].CurrentMember.PrevMember IS NULL OR ([dim_time].[Month].CurrentMember.PrevMember, [Measures].[TradeValue_VND]) = 0 THEN NULL ELSE ([Measures].[TradeValue_VND] - ([dim_time].[Month].CurrentMember.PrevMember, [Measures].[TradeValue_VND])) / ([dim_time].[Month].CurrentMember.PrevMember, [Measures].[TradeValue_VND]) END" formatString="0.00%"/>
+
+    <CalculatedMember name="SharePercent" dimension="Measures" formula="CASE WHEN Ancestor([dim_product].CurrentMember, [dim_product].[Chapter]) IS NULL OR (Ancestor([dim_product].CurrentMember, [dim_product].[Chapter]), [Measures].[TradeValue_VND]) = 0 THEN 0 ELSE 100.0 * [Measures].[TradeValue_VND] / (Ancestor([dim_product].CurrentMember, [dim_product].[Chapter]), [Measures].[TradeValue_VND]) END" formatString="0.00"/>
+  </Cube>
+
+  <Cube name="FTA_Utilization_Cube" visible="true">
+    <Table name="dds.fta_utilization_summary"/>
+
+    <Dimension name="dim_fta" foreignKey="fta_key">
+      <Hierarchy hasAll="true">
+        <Table name="dds.dim_fta_current"/>
+        <Level name="FTA" column="fta_name" type="String" uniqueMembers="true"/>
+      </Hierarchy>
+    </Dimension>
+
+    <Measure name="FTA Trade Count" column="fta_trade_count" aggregator="sum"/>
+    <Measure name="UtilizationRate" column="utilization_rate" aggregator="avg" formatString="0.00%"/>
+  </Cube>
+</Schema>
